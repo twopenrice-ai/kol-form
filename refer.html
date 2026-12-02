@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>OpenRice 推薦餐廳獎勵計劃</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#FF5126; --yellow:#FFC914; --yellow-soft:#FFF0B8; --ink:#141414; --soft:#5A5450; --mute:#6B6560;
+  --bg:#FFF6F0; --line:#E6E1DC; --grey:#EEEBE8; --grey-ink:#4A4642; --err:#C2360F;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.num{font-family:"Rubik","Noto Sans TC",sans-serif;font-weight:800}
+.page{max-width:480px;margin:0 auto;min-height:100vh}
+[hidden]{display:none!important}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--ink)}
+
+/* header */
+.top{background:var(--orange);border-bottom:3px solid var(--ink);padding:20px 20px 16px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .refer{font-family:"Rubik",sans-serif;font-weight:800;font-size:32px;line-height:1;color:#fff}
+.brand .tag{font-weight:900;font-size:15px;background:var(--yellow);padding:2px 8px}
+.brand h1{margin:0;font-size:22px;font-weight:900;color:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px}
+.tabs button{height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+main{padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
+.flat{background:#fff;border:2px solid var(--ink);border-radius:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:2.5px solid var(--ink);border-radius:16px;background:var(--orange);color:#fff;box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:18px;text-decoration:none;cursor:pointer}
+.btn.white{background:#fff;color:var(--ink);box-shadow:none;height:52px;font-size:17px}
+.btn:disabled{background:var(--grey);color:var(--mute);border-color:#B8B1AB;box-shadow:none;cursor:default}
+.hint{font-size:12px;color:var(--soft);line-height:1.5}
+.center{text-align:center}
+
+/* hero */
+.hero{background:var(--yellow);border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:18px;display:flex;align-items:center;gap:14px}
+.hero .t{font-weight:900;font-size:22px;line-height:1.35}
+.hero .d{font-size:14px;line-height:1.6;margin-top:6px}
+.badge{flex-shrink:0;width:68px;height:68px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:20px}
+.hero.sm{padding:12px 14px}
+.hero.sm .badge{width:58px;height:58px;font-size:17px}
+.hero.sm .t{font-size:17px}
+.hero.sm .d{font-size:13px;margin-top:2px}
+
+/* steps */
+.steps{padding:4px 16px}
+.steps .s{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.steps .s:last-child{border-bottom:0}
+.dot{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--orange);border:2px solid var(--ink);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.dot.y{background:var(--yellow);color:var(--ink)}
+.steps b{display:block;font-size:15px}
+.steps span{font-size:13px;color:var(--soft)}
+.notes h2{font-size:16px;font-weight:900;margin:0 0 6px}
+.notes ul{margin:0;padding-left:20px;font-size:14px;line-height:1.75}
+.acc{overflow:hidden}
+.acc>button{width:100%;min-height:52px;border:0;background:transparent;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:900;cursor:pointer}
+.acc .body{padding:12px 16px 18px;border-top:1.5px solid var(--line);font-size:13px;line-height:1.75}
+.acc h3{font-size:14px;font-weight:900;margin:14px 0 4px}
+.acc h3:first-child{margin-top:0}
+.acc ol{margin:0;padding-left:20px}
+.acc li{margin-bottom:4px}
+.chev{transition:transform .2s}
+.open .chev{transform:rotate(180deg)}
+
+/* form */
+.who{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px}
+.who .pill{margin-left:auto;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px}
+.joinNote{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;background:#fff;font-size:13px;line-height:1.5}
+.joinNote a{flex-shrink:0;font-weight:900}
+.sec{padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.sec .hd{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px}
+.sec .hd .dot{width:26px;height:26px;font-size:13px}
+.q{display:flex;flex-direction:column;gap:6px}
+.q>label,.q .lb{font-size:14px;font-weight:700}
+.q .req{color:var(--err)}
+.q .opt{font-weight:500;color:var(--mute)}
+.inp{height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;width:100%}
+textarea.inp{height:auto;padding:10px 12px;resize:none}
+.inp:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.inp::placeholder{color:#8A8580}
+.err{display:none;font-size:12px;color:var(--err);font-weight:700}
+.q.bad .inp{border-color:var(--err)}
+.q.bad .err{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:14px;cursor:pointer}
+.chips.sq button{border-radius:12px}
+.chips button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:700}
+.chips.sq button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.check{min-height:44px;border:0;background:transparent;padding:0;display:flex;align-items:flex-start;gap:10px;font-size:14px;text-align:left;cursor:pointer;line-height:1.6}
+.box{width:24px;height:24px;flex-shrink:0;border:2.5px solid var(--ink);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.check[aria-checked="true"] .box{background:var(--orange)}
+.check[aria-checked="true"] .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check a{font-weight:700;text-decoration:underline}
+.sendErr{display:none;color:var(--err);font-weight:700;font-size:13px;text-align:center}
+
+/* done */
+.done{padding:48px 24px 32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.big{width:96px;height:96px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.done h2{margin:0;font-size:26px;font-weight:900}
+.kv{width:100%;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px}
+.kv div{display:flex;gap:10px}.kv span{color:var(--soft);width:56px;flex-shrink:0}
+
+/* list */
+.sum{display:flex;overflow:hidden;border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+.sum>div{flex:1;padding:10px 6px;display:flex;flex-direction:column;align-items:center;border-left:2px solid var(--ink)}
+.sum>div:first-child{border-left:0}
+.sum .l{font-size:12px;font-weight:700;color:var(--soft)}
+.sum .v{font-size:26px;line-height:1.2}
+.sum .u{font-size:12px;font-weight:700}
+.sum .gold{flex:1.3;background:var(--yellow)}
+.sum .gold .l{color:var(--ink)}
+.ftabs{display:flex;gap:8px}
+.ftabs button{flex:1;height:44px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.ftabs button .c{font-family:"Rubik",sans-serif;font-weight:800;font-size:12px;background:var(--grey);border-radius:999px;padding:0 7px}
+.ftabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.ftabs button[aria-selected="true"] .c{background:var(--yellow);color:var(--ink)}
+.rows{overflow:hidden}
+.row{border-bottom:1.5px solid var(--line)}
+.rowBtn{width:100%;min-height:68px;border:0;background:transparent;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
+.ic{width:36px;height:36px;flex-shrink:0;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.ic.y{background:var(--yellow)}.ic.o{background:var(--orange)}.ic.g{background:var(--grey);border-color:#8A8580}
+.rowBtn .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rowBtn .n{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowBtn .c2{font-size:12px;color:var(--soft)}
+.rowBtn .r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rowBtn .r b{font-size:13px}.rowBtn .r span{font-size:11px;color:var(--soft)}
+.rowBody{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.track{display:flex;align-items:flex-start}
+.node{width:54px;display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.node i{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--ink)}
+.node em{font-style:normal;font-size:11px;white-space:nowrap}
+.node.nd i{background:var(--orange)}.node.nd em{font-weight:700}
+.node.nc i{background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)}
+.node.nc em{font-weight:900;background:var(--ink);color:#fff;padding:1px 6px;border-radius:6px}
+.node.nf i{background:var(--grey);border-color:var(--grey-ink)}
+.node.nf em{font-weight:900;background:var(--grey-ink);color:#fff;padding:1px 6px;border-radius:6px}
+.node.nt i{background:#fff;border:2.5px dashed #CFC9C4}.node.nt em{color:var(--mute)}
+.node.no i{background:#F7F5F3;border:2px dashed #E3DED9}.node.no em{color:#A29C97;text-decoration:line-through}
+.ln{flex:1;height:0;margin:18px -2px 0;border-top:3px dashed #DDD8D3}
+.ln.solid{border-top:3px solid var(--ink)}.ln.grey{border-top:3px solid #B8B1AB}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;background:var(--bg)}
+.note.hi{background:var(--yellow);border:2px solid var(--ink);font-weight:700}
+.note.grey{background:#F4F2F0;color:#3A3632}
+.upd{font-size:12px;color:var(--mute);text-align:right}
+.small{height:46px;font-size:15px;box-shadow:none;border-width:2px;border-radius:12px}
+.more{height:44px;border:0;background:transparent;font-size:13px;font-weight:700;cursor:pointer;width:100%}
+.empty{padding:28px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:14px}
+.info{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5}
+.info b{color:var(--yellow)}
+
+/* payee */
+.lock{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;font-size:13px;line-height:1.6}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up{position:relative;height:110px;border:2px dashed var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;overflow:hidden;cursor:pointer}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up.has{border-style:solid}
+.up .ok{position:absolute;bottom:6px;left:6px;right:6px;background:var(--yellow);border:2px solid var(--ink);border-radius:8px;font-size:12px;padding:2px 0;text-align:center}
+.sign{position:relative;user-select:none;-webkit-user-select:none;height:150px;border:2px solid var(--ink);border-radius:12px;background:#FFFDF9;touch-action:none}
+.sign canvas{position:absolute;inset:0;width:100%;height:100%}
+.sign .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8A8580;pointer-events:none}
+.sign .base{position:absolute;left:16px;right:16px;bottom:24px;border-top:1.5px dashed #CFC9C4;pointer-events:none}
+.linkBtn{min-height:36px;border:0;background:transparent;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+
+.loading{padding:80px 20px;text-align:center;color:var(--soft)}
+.spin{width:36px;height:36px;margin:0 auto 12px;border:4px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ===== 載入中／錯誤 ===== -->
+<section id="vLoading" class="loading"><div class="spin"></div>載入中…</section>
+<section id="vGate" hidden>
+  <header class="top"><div class="brand"><div class="refer">Refer</div></div></header>
+  <main><div class="card" style="padding:20px"><h2 id="gateTitle" style="margin:0 0 6px;font-size:18px">請從 LINE 開啟</h2><p id="gateMsg" style="margin:0;font-size:14px">請在「OpenRice 合作社」官方帳號點選單上的 Refer。</p></div></main>
+</section>
+
+<!-- ===== 活動說明（第一次進入）===== -->
+<section id="vIntro" hidden>
+  <header class="top"><div class="brand"><div class="refer">Refer</div><div class="tag">推薦餐廳獎勵計劃</div></div></header>
+  <main>
+    <div class="hero">
+      <div style="flex:1">
+        <div class="t">好店，<br>不該只有你知道！</div>
+        <div class="d">推薦雙北好店加入 OpenRice，簽約成功就送超商禮券。</div>
+      </div>
+      <div class="badge num">$300</div>
+    </div>
+    <div class="flat steps" style="border-width:2.5px;border-radius:18px">
+      <div class="s"><div class="dot num">1</div><div><b>推薦好店</b><span>填寫餐廳、電話、聯絡人</span></div></div>
+      <div class="s"><div class="dot num">2</div><div><b>等待洽談</b><span>OpenRice 2 個工作天內聯繫店家</span></div></div>
+      <div class="s"><div class="dot y num">3</div><div><b>簽約領 $300</b><span>次月 15 日聊天室發禮券</span></div></div>
+    </div>
+    <div class="notes">
+      <h2>注意事項</h2>
+      <ul>
+        <li>限台北市、新北市的店家</li>
+        <li>簽約成功才發獎勵，推薦家數無上限</li>
+        <li>同一家店以最先推薦者為準</li>
+        <li>已是 OpenRice 合作餐廳不列入</li>
+        <li>首次領獎需填寫領獎資料（依法申報所得）</li>
+      </ul>
+    </div>
+    <div class="flat acc" id="rulesAcc">
+      <button type="button" aria-expanded="false" id="rulesBtn">活動細則<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="body" id="rulesBody" hidden>
+        <h3>一、活動期間</h3>
+        <p style="margin:0">本活動自 2026 年 12 月 5 日起，至台灣開飯喇股份有限公司（以下簡稱「本公司」）另行公告結束之日止。</p>
+        <h3>二、參加資格</h3>
+        <ol>
+          <li>凡加入「OpenRice 合作社」LINE 官方帳號好友者（以下簡稱「推薦人」），均得參加本活動，不以合作社社員為限。</li>
+          <li>推薦人參加本活動，即視為已年滿十八歲；未滿十八歲者，應經法定代理人同意後始得參加。</li>
+          <li>推薦人應為中華民國國民，或於一課稅年度內在中華民國境內居留合計滿一百八十三日者。</li>
+        </ol>
+        <h3>三、推薦方式</h3>
+        <ol>
+          <li>推薦人應透過官方帳號圖文選單「Refer」填寫推薦表單，並完整提供被推薦店家之名稱、聯絡電話、聯絡人及職稱等資料。</li>
+          <li>推薦人送出推薦前，應已取得被推薦店家及其聯絡人之同意，由本公司就合作事宜與其聯繫。</li>
+          <li>本公司將於收到推薦後二個工作天內與被推薦店家聯繫。是否合作及合作條件，由本公司與店家個別洽談決定。</li>
+        </ol>
+        <h3>四、推薦範圍與合格店家</h3>
+        <ol>
+          <li>被推薦店家之營業地址，以位於臺北市或新北市者為限。</li>
+          <li>「合格店家」指被推薦店家自推薦人送出推薦之日起六十日內，與本公司完成簽約者。</li>
+          <li>同一統一編號或同一營業地址者，視為同一店家。</li>
+          <li>連鎖店以推薦人所推薦之特定分店計算，未經推薦之其他分店不予列計；同一集團（含其旗下不同品牌）之合格店家，最多列計十家。</li>
+        </ol>
+        <h3>五、推薦獎勵</h3>
+        <ol>
+          <li>每一合格店家，推薦人可獲得面額新臺幣三百元之超商電子禮券乙份（以下簡稱「推薦獎勵」），推薦家數除前條第四項規定外不設上限。</li>
+          <li>被推薦店家僅經約訪、洽談而未完成簽約者，不發放推薦獎勵。</li>
+          <li>推薦獎勵不得要求兌換現金、折換其他商品或轉讓他人；禮券之使用方式及期限，依發行商規定辦理。</li>
+        </ol>
+        <h3>六、不予發放之情形</h3>
+        <ol>
+          <li>被推薦店家於推薦時已為本公司合作店家，或已與本公司洽談合作中。</li>
+          <li>被推薦店家於推薦人送出推薦前，已自行與本公司聯繫。</li>
+          <li>同一店家經二位以上推薦人推薦者，以最先送出推薦者為準，其餘推薦人不予發放。</li>
+          <li>推薦資料不實、不完整，或被推薦店家未同意本公司與其聯繫。</li>
+          <li>被推薦店家不符第四條之規定。</li>
+          <li>其他經本公司合理認定不具推薦事實，或以不正當方式參加本活動者。</li>
+        </ol>
+        <h3>七、發放方式</h3>
+        <ol>
+          <li>本公司於每月月底結算當月完成簽約之合格店家，經審核無誤且推薦人已依第八條完成領獎資料填寫後，於次月十五日（遇例假日則提前至前一工作日）透過「OpenRice 合作社」LINE 官方帳號通知推薦人領取。</li>
+          <li>推薦獎勵以送出推薦時所使用之 LINE 帳號為發放對象。推薦人應使用本人 LINE 帳號推薦，並維持官方帳號好友狀態；因封鎖官方帳號、刪除好友或帳號異常致無法通知者，視為放棄領取，本公司不另行補發。</li>
+          <li>推薦人得於「Refer › 我的推薦」查詢推薦進度。</li>
+        </ol>
+        <h3>八、稅務</h3>
+        <ol>
+          <li>推薦獎勵屬推薦人個人之其他所得，不論金額多寡，本公司均依中華民國稅法規定辦理申報，並於次年度開立扣（免扣）繳憑單。</li>
+          <li>推薦人首次領取推薦獎勵前，應於本公司通知之期限內（合格店家完成簽約之次月十日前），透過官方帳號填寫領獎資料，包括姓名、身分證統一編號、出生年月日、戶籍地址、手機號碼及身分證正反面影本，並完成線上簽名。資料經填寫完成後，後續推薦獎勵無須重複填寫；資料如有變更，應主動通知本公司。</li>
+          <li>推薦人未於期限內完成填寫，或所提供資料不全、不實者，視為放棄該期推薦獎勵，本公司不另行補發。</li>
+        </ol>
+        <h3>九、個人資料保護</h3>
+        <ol>
+          <li>本公司就推薦人及被推薦店家聯絡人之個人資料，僅於本活動之聯繫、審核、獎勵發放及稅務作業目的範圍內蒐集、處理及利用，並依個人資料保護法及本公司隱私權政策辦理。</li>
+          <li>推薦人應確保所提供之被推薦店家聯絡人資料已取得當事人同意；如因此侵害第三人權益，由推薦人自負其責。</li>
+        </ol>
+        <h3>十、一般條款</h3>
+        <ol>
+          <li>推薦人與本公司間不因本活動成立僱傭、承攬、委任、代理或其他法律關係；推薦人無推薦義務，不得以本公司名義對外為任何意思表示，亦不得請求本公司償還參加本活動所生之費用。</li>
+          <li>推薦人違反本細則、提供不實資料或以其他不正當方式參加本活動者，本公司得取消其參加資格並追回已發放之推薦獎勵；致本公司受有損害者，推薦人應負賠償責任。</li>
+          <li>本公司保留隨時修改、暫停或終止本活動及本細則之權利，修改內容於官方帳號公告後生效。</li>
+          <li>本細則未盡事宜，依本公司相關規定及中華民國法律辦理；因本活動所生之爭議，以臺灣臺北地方法院為第一審管轄法院。</li>
+        </ol>
+      </div>
+    </div>
+    <button type="button" class="btn" id="introGo">我要推薦</button>
+  </main>
+</section>
+
+<!-- ===== 推薦餐廳／我的推薦（共用頁首）===== -->
+<section id="vMain" hidden>
+  <header class="top">
+    <div class="brand"><div class="refer">Refer</div><div class="tag">推薦餐廳獎勵計劃</div></div>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabForm" aria-pressed="true">推薦餐廳</button>
+      <button type="button" id="tabList" aria-pressed="false">我的推薦</button>
+    </div>
+  </header>
+
+  <!-- 推薦表單 -->
+  <main id="pForm">
+    <div class="hero sm">
+      <div class="badge num">$300</div>
+      <div><div class="t">推薦好店家加入 OpenRice</div><div class="d">簽約成功送超商電子禮券</div></div>
+    </div>
+
+    <div class="flat who" id="whoMember" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+      <div>推薦人：<b id="memberNick"></b></div><span class="pill">合作社社員</span>
+    </div>
+    <div class="joinNote" id="joinNote" hidden>
+      <div>加入合作社，解鎖專屬探店邀請</div><a href="https://liff.line.me/2010886104-ALoRi8QM">入社 →</a>
+    </div>
+
+    <form id="f" novalidate class="card sec" onsubmit="return false">
+      <div class="q" id="qNick" data-req hidden>
+        <label for="nick">你的暱稱 <span class="req">*</span></label>
+        <input class="inp" id="nick" placeholder="IG 名稱" autocomplete="nickname">
+        <div class="err">請填寫你的暱稱</div>
+      </div>
+      <div class="hd"><span class="dot num">1</span>餐廳資料</div>
+      <div class="q" data-req>
+        <label for="rName">餐廳名稱 <span class="req">*</span></label>
+        <input class="inp" id="rName" placeholder="例：小巷拉麵 中山店">
+        <div class="hint">限台北市、新北市店家</div>
+        <div class="err">請填寫餐廳名稱</div>
+      </div>
+      <div class="q" data-req data-type="tel">
+        <label for="rTel">電話 <span class="req">*</span></label>
+        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="市話或手機">
+        <div class="err">請填寫正確的電話</div>
+      </div>
+      <div class="q">
+        <label for="rAddr">地址或地圖連結 <span class="opt">（選填）</span></label>
+        <input class="inp" id="rAddr" placeholder="貼上 Google Maps 連結">
+      </div>
+    </form>
+
+    <div class="card sec">
+      <div class="hd"><span class="dot num">2</span>聯絡窗口</div>
+      <div class="q" data-req id="qContact">
+        <label for="rContact">聯絡人 <span class="req">*</span></label>
+        <input class="inp" id="rContact" placeholder="例：王先生">
+        <div class="err">請填寫聯絡人</div>
+      </div>
+      <div class="q" id="qRole">
+        <div class="lb" id="roleLb">職位 <span class="req">*</span></div>
+        <div class="chips" id="roles" role="group" aria-labelledby="roleLb"></div>
+        <div class="err">請選擇職位</div>
+      </div>
+      <div class="q" id="qTimes">
+        <div class="lb" id="timesLb">方便聯絡時段 <span class="req">*</span> <span class="opt">（可複選）</span></div>
+        <div class="chips sq" id="times" role="group" aria-labelledby="timesLb"></div>
+        <div class="err">請選擇方便聯絡的時段</div>
+      </div>
+      <div class="q" id="qTimeNote" hidden>
+        <label for="timeNote" style="font-weight:500;font-size:13px;color:var(--soft)">指定時間</label>
+        <input class="inp" id="timeNote" placeholder="例：平日 15:00–17:00">
+        <div class="err">請填寫指定時間</div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="hd"><span class="dot num">3</span>其他</div>
+      <div class="q">
+        <label for="rNote">備註 <span class="opt">（選填）</span></label>
+        <textarea class="inp" id="rNote" rows="3" placeholder="例：想了解訂位功能"></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeStore"><span class="box"></span><span>店家同意 OpenRice 聯絡</span></button>
+      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeRules"><span class="box"></span><span>已閱讀並同意<a href="#" id="rulesLink">活動細則</a></span></button>
+    </div>
+    <button type="button" class="btn" id="submit" disabled>送出</button>
+    <div class="hint center" id="agreeHint" style="margin-top:-8px">完成上述勾選即可送出</div>
+    <div class="sendErr" id="sendErr"></div>
+  </main>
+
+  <!-- 送出成功 -->
+  <div id="pDone" class="done" hidden>
+    <div class="big"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h2>推薦成功！</h2>
+    <div class="flat kv" style="border-width:2.5px;border-radius:16px">
+      <div><span>推薦編號</span><b id="doneCode"></b></div>
+      <div><span>餐廳</span><b id="doneName"></b></div>
+    </div>
+    <div style="font-size:15px">我們將於 <b>2 個工作天內</b>聯繫店家</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px">
+      <button type="button" class="btn" id="again">再推薦一家</button>
+      <button type="button" class="btn white" id="toList">查看進度</button>
+    </div>
+    <div class="hint">已同步傳到聊天室</div>
+  </div>
+
+  <!-- 我的推薦 -->
+  <main id="pList" hidden>
+    <div class="flat sum" style="border-width:2.5px;border-radius:16px">
+      <div><div class="l">推薦</div><div><span class="v num" id="sTotal">0</span><span class="u">家</span></div></div>
+      <div><div class="l">簽約</div><div><span class="v num" id="sSigned">0</span><span class="u">家</span></div></div>
+      <div class="gold"><div class="l">禮券</div><div><span class="u">$</span><span class="v num" id="sAmount">0</span></div><div class="u" id="sPending" style="font-size:11px"></div></div>
+    </div>
+    <div class="ftabs" role="tablist" id="ftabs"></div>
+    <div class="card rows" id="rows"></div>
+    <div class="info">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+      <div>簽約成功，<b>次月 15 日</b>聊天室發禮券</div>
+    </div>
+    <button type="button" class="btn" id="listNew">＋ 再推薦一家</button>
+  </main>
+</section>
+
+<!-- ===== 領獎資料 ===== -->
+<section id="vPayee" hidden>
+  <header class="top"><div class="brand"><h1>領獎資料</h1><div class="tag" style="font-size:13px">只需填寫一次</div></div></header>
+  <main id="payForm">
+    <div class="flat lock">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div id="payLead">推薦獎勵依法須申報所得，資料僅用於報稅作業。</div>
+    </div>
+    <div class="card sec">
+      <div class="q" data-req><label for="pName">姓名 <span class="req">*</span></label><input class="inp" id="pName" placeholder="與身分證相同" autocomplete="name"><div class="err">請填寫姓名</div></div>
+      <div class="q" data-req data-type="id"><label for="pId">身分證字號 <span class="req">*</span></label><input class="inp" id="pId" placeholder="A123456789" autocapitalize="characters" maxlength="10"><div class="err">身分證字號格式不正確</div></div>
+      <div class="q" data-req><label for="pDob">出生年月日 <span class="req">*</span></label><input class="inp" id="pDob" type="date"><div class="err">請填寫出生年月日</div></div>
+      <div class="q" data-req><label for="pAddr">戶籍地址 <span class="req">*</span></label><input class="inp" id="pAddr" placeholder="與身分證背面相同"><div class="err">請填寫戶籍地址</div></div>
+      <div class="q" data-req data-type="tel"><label for="pPhone">手機號碼 <span class="req">*</span></label><input class="inp" id="pPhone" type="tel" inputmode="tel" placeholder="09xx-xxx-xxx" autocomplete="tel"><div class="err">請填寫正確的手機號碼</div></div>
+    </div>
+    <div class="card sec" style="gap:12px">
+      <div class="q" id="qIds" style="gap:10px">
+        <div class="lb">身分證正反面 <span class="req">*</span></div>
+        <div class="ups">
+          <label class="up" id="upFront"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>正面</span><input type="file" accept="image/*" data-k="front" aria-label="上傳身分證正面"></label>
+          <label class="up" id="upBack"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>反面</span><input type="file" accept="image/*" data-k="back" aria-label="上傳身分證反面"></label>
+        </div>
+        <div class="hint">拍照或從相簿上傳，字跡需清楚</div>
+        <div class="err">請上傳身分證正反面</div>
+      </div>
+    </div>
+    <div class="card sec" style="gap:10px">
+      <div class="q" id="qSign">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="lb">簽名 <span class="req">*</span></div><button type="button" class="linkBtn" id="signClear">清除</button></div>
+        <div class="sign" id="signBox"><canvas id="signPad" aria-label="簽名區"></canvas><div class="ph" id="signPh">請用手指在此簽名</div><div class="base"></div></div>
+        <div class="err">請完成簽名</div>
+      </div>
+    </div>
+    <button type="button" class="check" role="checkbox" aria-checked="false" id="payAgree"><span class="box"></span><span>以上資料正確，同意本公司依活動細則用於所得申報</span></button>
+    <button type="button" class="btn" id="paySubmit" disabled>送出</button>
+    <div class="hint center" style="margin-top:-8px" id="payHint">完成上傳、簽名與勾選即可送出</div>
+    <div class="sendErr" id="payErr"></div>
+  </main>
+  <div id="payDone" class="done" hidden>
+    <div class="big"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h2 id="payDoneTitle">資料已送出！</h2>
+    <div style="font-size:15px;line-height:1.7" id="payDoneMsg">禮券將於發放日送到聊天室<br>之後領獎不用再填</div>
+    <button type="button" class="btn white" id="payToList" style="margin-top:8px">查看進度</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ====== 設定 ====== */
+var LIFF_ID = '';   // ★ Refer 的 LIFF ID（Scope 要勾 openid、profile、chat_message.write），例如 '2010886104-xxxxxxxx'
+var API_URL = 'https://script.google.com/macros/s/AKfycbyNUiqu_vXSAbidn23agJBGC8yjD6RWRCEZsWScu2QT3Ob6XuPr6Nnj00xVJ2r8qZ-lpA/exec';   // 與入社表同一個 Apps Script
+/* ================= */
+var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
+
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var params=new URLSearchParams(location.search);
+  var st={member:false,nick:'',hasPayee:false,refs:[],summary:{total:0,signed:0,amount:0,pending:0},tab:'active',open:'',more:false};
+  var role='', times={}, isFriend=true, askedFriend=false;
+
+  // ---------- 畫面切換 ----------
+  var VIEWS=['vLoading','vGate','vIntro','vMain','vPayee'];
+  function view(id){ VIEWS.forEach(function(v){ $(v).hidden=(v!==id) }); window.scrollTo(0,0); }
+  function main(p){
+    view('vMain');
+    $('pForm').hidden=(p!=='form'); $('pDone').hidden=(p!=='done'); $('pList').hidden=(p!=='list');
+    $('tabForm').setAttribute('aria-pressed',p!=='list'); $('tabList').setAttribute('aria-pressed',p==='list');
+    if(p==='list') renderList();
+    window.scrollTo(0,0);
+  }
+  function gate(t,m){ $('gateTitle').textContent=t; $('gateMsg').textContent=m; view('vGate'); }
+  function seen(set){ try{ if(set) localStorage.setItem('refer_intro','1'); return localStorage.getItem('refer_intro')==='1'; }catch(e){ return !!set; } }
+
+  // ---------- API ----------
+  function api(body){
+    if(PREVIEW) return new Promise(function(ok){ setTimeout(function(){ ok(mock(body)) },500) });
+    body.idToken=liff.getIDToken();
+    return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
+  }
+
+  // ---------- 活動說明 ----------
+  $('rulesBtn').addEventListener('click',function(){
+    var open=$('rulesBody').hidden; $('rulesBody').hidden=!open;
+    this.setAttribute('aria-expanded',open); $('rulesAcc').classList.toggle('open',open);
+  });
+  $('introGo').addEventListener('click',function(){ seen(true); main('form'); });
+  $('rulesLink').addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    $('rulesBody').hidden=false; $('rulesBtn').setAttribute('aria-expanded',true); $('rulesAcc').classList.add('open');
+    $('introGo').textContent='回到推薦表單'; view('vIntro');
+    setTimeout(function(){ $('rulesAcc').scrollIntoView({block:'start'}) },50);
+  });
+
+  // ---------- 推薦表單 ----------
+  var ROLES=['老闆','店長','行銷','其他'], TIMES=['平日上午','平日下午','假日','都可以','指定時間'];
+  $('roles').innerHTML=ROLES.map(function(r){return '<button type="button" aria-pressed="false" data-v="'+r+'">'+r+'</button>'}).join('');
+  $('times').innerHTML=TIMES.map(function(r){return '<button type="button" aria-pressed="false" data-v="'+r+'">'+r+'</button>'}).join('');
+  $('roles').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; role=b.getAttribute('data-v');
+    [].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)}); $('qRole').classList.remove('bad');
+  });
+  $('times').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; var v=b.getAttribute('data-v'); times[v]=!times[v];
+    b.setAttribute('aria-pressed',!!times[v]); $('qTimes').classList.remove('bad');
+    $('qTimeNote').hidden=!times['指定時間'];
+  });
+  function toggleCheck(btn,cb){ btn.addEventListener('click',function(e){ if(e.target.closest('a')) return; var on=btn.getAttribute('aria-checked')!=='true'; btn.setAttribute('aria-checked',on); cb&&cb(); }); }
+  function checked(id){ return $(id).getAttribute('aria-checked')==='true'; }
+  function syncSubmit(){ var ok=checked('agreeStore')&&checked('agreeRules'); $('submit').disabled=!ok; $('agreeHint').hidden=ok; }
+  toggleCheck($('agreeStore'),syncSubmit); toggleCheck($('agreeRules'),syncSubmit);
+  document.addEventListener('input',function(e){ var q=e.target.closest('.q'); if(q) q.classList.remove('bad'); });
+
+  function telOk(v){ var d=String(v).replace(/\D/g,''); return d.length>=8 && d.length<=12; }
+  function checkQ(q){
+    if(q.hidden) return true;
+    var inp=q.querySelector('.inp'); var v=inp?inp.value.trim():''; var t=q.getAttribute('data-type'), ok=true;
+    if(q.hasAttribute('data-req') && !v) ok=false;
+    else if(v && t==='tel') ok=telOk(v);
+    else if(v && t==='id') ok=/^[A-Z][A-Z0-9]\d{8}$/.test(v.toUpperCase());
+    q.classList.toggle('bad',!ok); return ok;
+  }
+  function validate(scope,extra){
+    var bad=null;
+    [].forEach.call(scope.querySelectorAll('.q[data-req],.q[data-type]'),function(q){ if(!checkQ(q)&&!bad) bad=q; });
+    (extra||[]).forEach(function(x){ var ok=x[1](); x[0].classList.toggle('bad',!ok); if(!ok&&!bad) bad=x[0]; });
+    if(bad){ bad.scrollIntoView({behavior:'smooth',block:'center'}); var i=bad.querySelector('.inp'); if(i) i.focus({preventScroll:true}); }
+    return !bad;
+  }
+
+  function checkFriend(){
+    if(PREVIEW||!liff.getFriendship) return Promise.resolve(true);
+    return liff.getFriendship().then(function(f){ isFriend=!!(f&&f.friendFlag); return isFriend; }).catch(function(){ return true; });
+  }
+
+  $('submit').addEventListener('click',function(){
+    if(!validate($('pForm'),[
+      [$('qRole'),function(){return !!role}],
+      [$('qTimes'),function(){return TIMES.some(function(t){return times[t]})}],
+      [$('qTimeNote'),function(){return !times['指定時間']||!!$('timeNote').value.trim()}]
+    ])) return;
+    if(!isFriend && !askedFriend && !PREVIEW && typeof liff.requestFriendship==='function'){
+      askedFriend=true; liff.requestFriendship().catch(function(){}).then(checkFriend); return;
+    }
+    var btn=this; btn.disabled=true; btn.textContent='送出中…'; $('sendErr').style.display='none';
+    var data={action:'ref_submit',
+      nick:$('nick').value.trim(), name:$('rName').value.trim(), tel:$('rTel').value.trim(), addr:$('rAddr').value.trim(),
+      contact:$('rContact').value.trim(), role:role, times:TIMES.filter(function(t){return times[t]}),
+      timeNote:$('timeNote').value.trim(), note:$('rNote').value.trim(),
+      agreeStore:checked('agreeStore'), agreeRules:checked('agreeRules')};
+    api(data).then(function(r){
+      btn.textContent='送出'; syncSubmit();
+      if(r.status!=='ok') return fail(r.message);
+      $('doneCode').textContent=r.code; $('doneName').textContent=data.name;
+      st.refs.unshift({code:r.code,name:data.name,date:mmdd(new Date()),updated:mmdd(new Date()),status:'待聯繫',tab:'active',label:'待聯繫',sub:'2 個工作天內',note:'2 個工作天內聯繫店家',step:1,failAt:-1});
+      st.summary.total++; seen(true);
+      if(!PREVIEW && liff.isInClient()) liff.sendMessages([{type:'text',text:'已推薦：'+data.name+'（'+r.code+'）'}]).catch(function(){});
+      main('done');
+    }).catch(function(){ btn.textContent='送出'; syncSubmit(); fail(); });
+  });
+  function fail(m){ var a=$('sendErr'); a.textContent=m||'送出失敗，請再試一次'; a.style.display='block'; }
+  function resetForm(){
+    ['rName','rTel','rAddr','rContact','timeNote','rNote'].forEach(function(id){ $(id).value=''; });
+    role=''; times={}; [].forEach.call(document.querySelectorAll('#roles button,#times button'),function(b){b.setAttribute('aria-pressed',false)});
+    $('qTimeNote').hidden=true; $('agreeStore').setAttribute('aria-checked',false); $('agreeRules').setAttribute('aria-checked',false); syncSubmit();
+  }
+  $('again').addEventListener('click',function(){ resetForm(); main('form'); });
+  $('toList').addEventListener('click',function(){ st.tab='active'; st.open=st.refs[0]&&st.refs[0].code; main('list'); });
+  $('listNew').addEventListener('click',function(){ resetForm(); main('form'); });
+  $('tabForm').addEventListener('click',function(){ main('form'); });
+  $('tabList').addEventListener('click',function(){ main('list'); });
+
+  // ---------- 我的推薦 ----------
+  var I={
+    recv:'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+    phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+    chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+    sign:'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z',
+    gift:'M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5',
+    check:'M20 6 9 17l-5-5', x:'M18 6 6 18M6 6l12 12'
+  };
+  function svg(d,color,w){ return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; }
+  var STEPS=[{d:I.recv,l:'已收到'},{d:I.phone,l:'聯繫中'},{d:I.sign,l:'已簽約'},{d:I.gift,l:'已發放'}];
+  function kinds(r){
+    if(r.status==='已發放') return {k:['done','done','done','done'],lab:{}};
+    if(r.status==='已簽約・待發放') return {k:['done','done','done','cur'],lab:{3:'待發放'}};
+    if(r.status==='未成立'){ var f=r.failAt>0?r.failAt:2, k=[]; for(var i=0;i<4;i++) k.push(i<f?'done':i===f?'fail':'off'); var lab={}; lab[f]=r.sub; return {k:k,lab:lab}; }
+    return {k:['done','cur','todo','todo'],lab:{1:r.label}};
+  }
+  function track(r){
+    var x=kinds(r), h='';
+    for(var i=0;i<4;i++){
+      var k=x.k[i], col=k==='done'?'#fff':k==='fail'?'#4A4642':k==='cur'?'#141414':'#8A8580';
+      var icon=k==='off'?'':svg(k==='fail'?I.x:STEPS[i].d,col,k==='fail'?2.6:2.2);
+      h+='<div class="node n'+({done:'d',cur:'c',fail:'f',todo:'t',off:'o'})[k]+'"><i>'+icon+'</i><em>'+esc(x.lab[i]||STEPS[i].l)+'</em></div>';
+      if(i<3){ var n=x.k[i+1]; h+='<div class="ln '+(n==='done'||n==='cur'?'solid':n==='fail'?'grey':'')+'"></div>'; }
+    }
+    return '<div class="track">'+h+'</div>';
+  }
+  function rowIcon(r){
+    if(r.status==='已發放') return '<span class="ic o">'+svg(I.check,'#fff',2.4)+'</span>';
+    if(r.status==='未成立') return '<span class="ic g">'+svg(I.x,'#4A4642',2.4)+'</span>';
+    var d=r.status==='洽談中'?I.chat:r.status==='已簽約・待發放'?I.gift:I.phone;
+    return '<span class="ic y">'+svg(d,'#141414')+'</span>';
+  }
+  function renderList(){
+    var s=st.summary;
+    $('sTotal').textContent=s.total; $('sSigned').textContent=s.signed; $('sAmount').textContent=Number(s.amount).toLocaleString('en-US');
+    $('sPending').textContent=s.pending?('待發放 $'+s.pending):'';
+    var T=[['active','進行中'],['paid','已發放'],['void','未成立']];
+    $('ftabs').innerHTML=T.map(function(t){ var n=st.refs.filter(function(r){return r.tab===t[0]}).length;
+      return '<button type="button" role="tab" aria-selected="'+(st.tab===t[0])+'" data-t="'+t[0]+'">'+t[1]+'<span class="c">'+n+'</span></button>'; }).join('');
+    var list=st.refs.filter(function(r){return r.tab===st.tab});
+    if(!st.refs.length){
+      $('rows').innerHTML='<div class="empty">還沒有推薦紀錄<button type="button" class="btn small" data-new style="width:auto;padding:0 20px">推薦第一家</button></div>'; return;
+    }
+    if(!list.length){ $('rows').innerHTML='<div class="empty">目前沒有'+(T.filter(function(t){return t[0]===st.tab})[0][1])+'的推薦</div>'; return; }
+    var show=st.more?list:list.slice(0,10);
+    $('rows').innerHTML=show.map(function(r){
+      var open=r.code===st.open;
+      var cls=r.needPayee||r.status==='已簽約・待發放'?'hi':r.status==='未成立'?'grey':'';
+      return '<div class="row"><button type="button" class="rowBtn" aria-expanded="'+open+'" data-c="'+esc(r.code)+'">'+rowIcon(r)+
+        '<span class="m"><span class="n">'+esc(r.name)+'</span><span class="c2">'+esc(r.code)+'・'+esc(r.date)+' 推薦</span></span>'+
+        '<span class="r"><b>'+esc(r.label)+'</b><span>'+esc(r.sub)+'</span></span>'+
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="'+(open?'m18 15-6-6-6 6':'m6 9 6 6 6-6')+'"/></svg></button>'+
+        (open?'<div class="rowBody">'+track(r)+'<div class="note '+cls+'">'+esc(r.note)+'</div>'+
+          (r.needPayee?'<button type="button" class="btn small" data-payee>填寫領獎資料</button>':'')+
+          '<div class="upd">更新於 '+esc(r.updated)+'</div></div>':'')+'</div>';
+    }).join('')+(list.length>10&&!st.more?'<button type="button" class="more" data-more>看更多</button>':'');
+  }
+  $('ftabs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.tab=b.getAttribute('data-t'); st.more=false;
+    var first=st.refs.filter(function(r){return r.tab===st.tab})[0]; st.open=first?first.code:''; renderList(); });
+  $('rows').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-c')){ var c=b.getAttribute('data-c'); st.open=(st.open===c?'':c); renderList(); }
+    else if(b.hasAttribute('data-payee')) openPayee();
+    else if(b.hasAttribute('data-more')){ st.more=true; renderList(); }
+    else if(b.hasAttribute('data-new')){ resetForm(); main('form'); }
+  });
+
+  // ---------- 領獎資料 ----------
+  var imgs={front:'',back:''}, signed=false;
+  function openPayee(){
+    view('vPayee');
+    if(st.hasPayee){ $('payForm').hidden=true; $('payDone').hidden=false; $('payDoneTitle').textContent='你已填過領獎資料'; $('payDoneMsg').innerHTML='禮券將於發放日送到聊天室<br>資料如有變更，請在聊天室告訴小編'; return; }
+    var p=st.refs.filter(function(r){return r.needPayee})[0];
+    if(p) $('payLead').innerHTML='推薦獎勵依法須申報所得，資料僅用於報稅作業。<b>'+esc(p.note.split('，')[0].replace('填寫領獎資料','完成'))+'</b>。';
+    $('payForm').hidden=false; $('payDone').hidden=true; setTimeout(sizePad,0);
+  }
+  function shrink(file){
+    return new Promise(function(ok,no){
+      var fr=new FileReader(); fr.onerror=no;
+      fr.onload=function(){ var im=new Image(); im.onerror=no; im.onload=function(){
+        var max=1600, s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas');
+        c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        ok(c.toDataURL('image/jpeg',0.8)); }; im.src=fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+  [].forEach.call(document.querySelectorAll('.up input'),function(inp){
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0]; if(!f) return; var k=inp.getAttribute('data-k'), box=inp.parentNode;
+      shrink(f).then(function(d){ imgs[k]=d; var old=box.querySelector('img'); if(old) old.remove(); var old2=box.querySelector('.ok'); if(old2) old2.remove();
+        var im=document.createElement('img'); im.src=d; im.alt=''; box.insertBefore(im,inp);
+        var t=document.createElement('div'); t.className='ok'; t.textContent=(k==='front'?'正面':'反面')+'・已上傳'; box.insertBefore(t,inp);
+        box.classList.add('has'); $('qIds').classList.remove('bad'); syncPay(); })
+      .catch(function(){ alert('照片讀取失敗，請換一張再試'); });
+    });
+  });
+  var pad=$('signPad'), ctx=pad.getContext('2d'), drawing=false, last=null;
+  function sizePad(){ var r=pad.getBoundingClientRect(); if(!r.width) return; var dpr=window.devicePixelRatio||1;
+    pad.width=r.width*dpr; pad.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#141414'; signed=false; $('signPh').hidden=false; syncPay(); }
+  function pt(e){ var r=pad.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  pad.addEventListener('pointerdown',function(e){ e.preventDefault(); drawing=true; last=pt(e); pad.setPointerCapture(e.pointerId); });
+  pad.addEventListener('pointermove',function(e){ if(!drawing) return; var p=pt(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p;
+    if(!signed){ signed=true; $('signPh').hidden=true; $('qSign').classList.remove('bad'); syncPay(); } });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ pad.addEventListener(ev,function(){ drawing=false; }); });
+  $('signClear').addEventListener('click',sizePad);
+  function signData(){ var c=document.createElement('canvas'); c.width=pad.width; c.height=pad.height; var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(pad,0,0); return c.toDataURL('image/png'); }
+  toggleCheck($('payAgree'),syncPay);
+  function syncPay(){ var ok=imgs.front&&imgs.back&&signed&&checked('payAgree'); $('paySubmit').disabled=!ok; $('payHint').hidden=!!ok; }
+  $('paySubmit').addEventListener('click',function(){
+    if(!validate($('payForm'),[[$('qIds'),function(){return imgs.front&&imgs.back}],[$('qSign'),function(){return signed}]])) return;
+    var btn=this; btn.disabled=true; btn.textContent='上傳中…'; $('payErr').style.display='none';
+    api({action:'ref_payee',realName:$('pName').value.trim(),idNo:$('pId').value.trim().toUpperCase(),dob:$('pDob').value,
+      addr:$('pAddr').value.trim(),phone:$('pPhone').value.trim(),front:imgs.front,back:imgs.back,sign:signData(),agree:checked('payAgree')})
+    .then(function(r){
+      btn.textContent='送出'; syncPay();
+      if(r.status!=='ok'){ var a=$('payErr'); a.textContent=r.message||'送出失敗，請再試一次'; a.style.display='block'; return; }
+      st.hasPayee=true;
+      st.refs.forEach(function(x){ if(x.needPayee){ x.needPayee=false; var m=x.note.match(/(\d+\/\d+) 發放/); x.sub=m?m[1]+' 發放':x.sub; x.note=m?m[1]+' 發放 $300 禮券':x.note; } });
+      $('payForm').hidden=true; $('payDone').hidden=false; window.scrollTo(0,0);
+    }).catch(function(){ btn.textContent='送出'; syncPay(); var a=$('payErr'); a.textContent='上傳失敗，請檢查網路後再試一次'; a.style.display='block'; });
+  });
+  $('payToList').addEventListener('click',function(){ st.tab='active'; main('list'); });
+
+  // ---------- 啟動 ----------
+  function mmdd(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
+  function start(r){
+    if(!r||r.status!=='ok'){ gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
+    st.member=r.member; st.nick=r.nick; st.hasPayee=r.hasPayee; st.refs=r.refs||[]; st.summary=r.summary||st.summary;
+    $('whoMember').hidden=!st.member; $('memberNick').textContent=st.nick;
+    $('joinNote').hidden=st.member; $('qNick').hidden=st.member;
+    var first=st.refs.filter(function(x){return x.tab==='active'})[0]; st.open=first?first.code:'';
+    var v=params.get('view');
+    if(v==='payee') openPayee();
+    else if(v==='list') main('list');
+    else if(v==='intro' || (!st.refs.length && !seen())) view('vIntro');
+    else main('form');
+  }
+  function mock(b){
+    if(b.action==='ref_submit') return {status:'ok',code:'R0016'};
+    if(b.action==='ref_payee') return {status:'ok'};
+    var guest=params.get('guest')==='1', empty=params.get('empty')==='1';
+    return {status:'ok',member:!guest,nick:'小波',hasPayee:false,
+      summary:empty?{total:0,signed:0,amount:0,pending:0}:{total:6,signed:3,amount:900,pending:300},
+      refs:empty?[]:[
+        {code:'R0015',name:'小巷拉麵 中山店',date:'12/1',updated:'12/1',status:'待聯繫',tab:'active',label:'待聯繫',sub:'2 個工作天內',note:'2 個工作天內聯繫店家',failAt:-1},
+        {code:'R0012',name:'森日早午餐 大安店',date:'11/27',updated:'11/29',status:'洽談中',tab:'active',label:'洽談中',sub:'業務洽談中',note:'業務洽談中',failAt:-1},
+        {code:'R0009',name:'炭吉燒肉 信義店',date:'11/18',updated:'11/26',status:'已簽約・待發放',tab:'active',label:'已簽約',sub:'請填領獎資料',note:'12/10 前填寫領獎資料，12/15 發放 $300 禮券',needPayee:true,failAt:-1},
+        {code:'R0004',name:'海口鍋物',date:'10/21',updated:'11/15',status:'已發放',tab:'paid',label:'已發放',sub:'11/15',note:'11/15 已發至聊天室',failAt:-1},
+        {code:'R0003',name:'阿福滷肉飯',date:'10/14',updated:'11/15',status:'已發放',tab:'paid',label:'已發放',sub:'11/15',note:'11/15 已發至聊天室',failAt:-1},
+        {code:'R0006',name:'Ciao 義式小館',date:'11/3',updated:'11/20',status:'未成立',tab:'void',label:'未成立',sub:'未簽約',note:'店家暫不合作',failAt:2}
+      ]};
+  }
+
+  syncSubmit(); syncPay();
+  if(PREVIEW){ api({action:'ref_init'}).then(start); }
+  else if(typeof liff==='undefined'){ gate('無法載入','請確認網路連線後重新開啟。'); }
+  else {
+    liff.init({liffId:LIFF_ID}).then(function(){
+      if(!liff.isLoggedIn()){ liff.login({redirectUri:location.href}); return; }
+      checkFriend();
+      return api({action:'ref_init'}).then(start);
+    }).catch(function(){ gate('請從 LINE 開啟','請在「OpenRice 合作社」官方帳號點選單上的 Refer。'); });
+  }
+})();
+</script>
+</body>
+</html>
