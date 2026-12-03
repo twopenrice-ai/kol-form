@@ -283,7 +283,10 @@ input[type="date"].inp::-webkit-datetime-edit{padding:0}
         </ol>
       </div>
     </div>
-    <button type="button" class="btn" id="introGo">前往推薦表單</button>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button type="button" class="btn" id="introGo">前往推薦表單</button>
+      <button type="button" class="btn white" id="introList">查看我的推薦</button>
+    </div>
   </main>
 </section>
 
@@ -499,6 +502,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     this.setAttribute('aria-expanded',open); $('rulesAcc').classList.toggle('open',open);
   });
   $('introGo').addEventListener('click',function(){ seen(true); main('form'); });
+  $('introList').addEventListener('click',function(){ seen(true); st.tab='active'; main('list'); });
   $('rulesLink').addEventListener('click',function(e){
     e.preventDefault(); e.stopPropagation();
     $('rulesBody').hidden=false; $('rulesBtn').setAttribute('aria-expanded',true); $('rulesAcc').classList.add('open');
@@ -744,8 +748,8 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     var v=params.get('view');
     if(v==='payee'){ if(c) openPayee(); }
     else if(v==='list') main('list');
-    else if(v==='intro' || (!(c&&c.refs&&c.refs.length) && !seen())) view('vIntro');
-    else main('form');
+    else if(v==='form') main('form');
+    else view('vIntro');   // 每次打開 Refer 都先看到活動說明
   }
   function start(r){
     if(!r||r.status!=='ok'){ if(!cacheGet()) gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
@@ -756,7 +760,6 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     if(!$('vPayee').hidden){ if(prevPayee!==st.hasPayee) openPayee(); }
     else if(params.get('view')==='payee') openPayee();
     if(!$('pList').hidden && !$('vMain').hidden) renderList();
-    if(!hadCache && !r.refs.length && !seen() && $('vIntro').hidden && params.get('view')!=='list') view('vIntro');
   }
   function mock(b){
     if(b.action==='ref_submit') return {status:'ok',code:'R0016'};
