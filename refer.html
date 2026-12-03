@@ -325,12 +325,6 @@ input[type="date"].inp::-webkit-datetime-edit{padding:0}
         <div class="hint">限台北市、新北市店家</div>
         <div class="err">請填寫餐廳名稱</div>
       </div>
-      <div class="q" data-req data-type="tel">
-        <label for="rTel">電話 <span class="req">*</span></label>
-        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：0223456789 或 0912345678">
-        <div class="hint">市話請加區碼，分機可用 # 接在後面</div>
-        <div class="err">請填寫電話</div>
-      </div>
       <div class="q">
         <label for="rAddr">地址或地圖連結 <span class="opt">（選填）</span></label>
         <input class="inp" id="rAddr" placeholder="貼上 Google Maps 連結">
@@ -348,6 +342,12 @@ input[type="date"].inp::-webkit-datetime-edit{padding:0}
         <div class="lb" id="roleLb">職位 <span class="req">*</span></div>
         <div class="chips" id="roles" role="group" aria-labelledby="roleLb"></div>
         <div class="err">請選擇職位</div>
+      </div>
+      <div class="q" data-req data-type="tel">
+        <label for="rTel">聯絡電話 <span class="req">*</span></label>
+        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：0912345678 或 0223456789">
+        <div class="hint">聯絡人手機或店家電話皆可，市話請加區碼</div>
+        <div class="err">請填寫聯絡電話</div>
       </div>
       <div class="q" id="qTimes">
         <div class="lb" id="timesLb">方便聯絡時段 <span class="req">*</span> <span class="opt">（可複選）</span></div>
