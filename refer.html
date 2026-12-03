@@ -7,7 +7,7 @@
 <title>OpenRice 推薦餐廳獎勵計劃</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&text=0123456789%24%2CR&display=swap" rel="stylesheet">
 <style>
 :root{
   --orange:#FF5126; --yellow:#FFC914; --yellow-soft:#FFF0B8; --ink:#141414; --soft:#5A5450; --mute:#6B6560;
@@ -15,7 +15,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
 .num{font-family:"Rubik","Noto Sans TC",sans-serif;font-weight:800}
 .page{max-width:480px;margin:0 auto;min-height:100vh}
 [hidden]{display:none!important}
@@ -25,7 +25,7 @@ a{color:var(--ink)}
 /* header */
 .top{background:var(--orange);border-bottom:3px solid var(--ink);padding:20px 20px 16px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
 .brand{display:flex;align-items:center;gap:10px}
-.brand .refer{font-family:"Rubik",sans-serif;font-weight:800;font-size:32px;line-height:1;color:#fff}
+.brand .refer{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:900;letter-spacing:-.5px;font-size:32px;line-height:1;color:#fff}
 .brand .tag{font-weight:900;font-size:15px;background:var(--yellow);padding:2px 8px}
 .brand h1{margin:0;font-size:22px;font-weight:900;color:#fff}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px}
@@ -541,6 +541,8 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   }
 
   $('submit').addEventListener('click',function(){
+    var btn0=this;
+    if(!loaded && initReady){ btn0.disabled=true; btn0.textContent='載入中…'; initReady.then(function(){ btn0.textContent='送出'; syncSubmit(); btn0.click(); }); return; }
     if(!validate($('pForm'),[
       [$('qRole'),function(){return !!role}],
       [$('qTimes'),function(){return TIMES.some(function(t){return times[t]})}],
@@ -618,6 +620,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     $('ftabs').innerHTML=T.map(function(t){ var n=st.refs.filter(function(r){return r.tab===t[0]}).length;
       return '<button type="button" role="tab" aria-selected="'+(st.tab===t[0])+'" data-t="'+t[0]+'">'+t[1]+'<span class="c">'+n+'</span></button>'; }).join('');
     var list=st.refs.filter(function(r){return r.tab===st.tab});
+    if(!loaded && !st.refs.length){ $('rows').innerHTML='<div class="empty"><div class="spin"></div>載入中…</div>'; return; }
     if(!st.refs.length){
       $('rows').innerHTML='<div class="empty">還沒有推薦紀錄<button type="button" class="btn small" data-new style="width:auto;padding:0 20px">推薦第一家</button></div>'; return;
     }
@@ -704,17 +707,32 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
 
   // ---------- 啟動 ----------
   function mmdd(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
-  function start(r){
-    if(!r||r.status!=='ok'){ gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
-    st.member=r.member; st.nick=r.nick; st.hasPayee=r.hasPayee; st.refs=r.refs||[]; st.summary=r.summary||st.summary;
+  var loaded=false, initReady=null;
+  function cacheGet(){ try{ return JSON.parse(localStorage.getItem('refer_cache')||'null'); }catch(e){ return null; } }
+  function cacheSet(r){ try{ localStorage.setItem('refer_cache',JSON.stringify(r)); }catch(e){} }
+  function applyData(r){
+    st.member=!!r.member; st.nick=r.nick||''; st.hasPayee=!!r.hasPayee; st.refs=r.refs||[]; st.summary=r.summary||st.summary;
     $('whoMember').hidden=!st.member; $('memberNick').textContent=st.nick;
     $('joinNote').hidden=st.member; $('qNick').hidden=st.member;
-    var first=st.refs.filter(function(x){return x.tab==='active'})[0]; st.open=first?first.code:'';
+    if(!st.open){ var first=st.refs.filter(function(x){return x.tab==='active'})[0]; st.open=first?first.code:''; }
+  }
+  // 先用上次的資料（或空白）馬上顯示畫面，後端資料回來再更新
+  function show(){
+    var c=cacheGet();
+    if(c) applyData(c); else { $('whoMember').hidden=true; $('joinNote').hidden=true; $('qNick').hidden=true; }
     var v=params.get('view');
-    if(v==='payee') openPayee();
+    if(v==='payee'){ if(c) openPayee(); }
     else if(v==='list') main('list');
-    else if(v==='intro' || (!st.refs.length && !seen())) view('vIntro');
+    else if(v==='intro' || (!(c&&c.refs&&c.refs.length) && !seen())) view('vIntro');
     else main('form');
+  }
+  function start(r){
+    if(!r||r.status!=='ok'){ if(!cacheGet()) gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
+    var hadCache=!!cacheGet();
+    loaded=true; cacheSet(r); applyData(r);
+    if(params.get('view')==='payee' && ($('vPayee').hidden || st.hasPayee)) openPayee();
+    if(!$('pList').hidden && !$('vMain').hidden) renderList();
+    if(!hadCache && !r.refs.length && !seen() && $('vIntro').hidden && params.get('view')!=='list') view('vIntro');
   }
   function mock(b){
     if(b.action==='ref_submit') return {status:'ok',code:'R0016'};
@@ -733,13 +751,13 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   }
 
   syncSubmit(); syncPay();
-  if(PREVIEW){ api({action:'ref_init'}).then(start); }
+  function boot(){ show(); initReady=api({action:'ref_init'}).then(start).catch(function(){ if(!cacheGet()) gate('暫時無法載入','請確認網路連線後重新開啟。'); }); }
+  if(PREVIEW){ boot(); }
   else if(typeof liff==='undefined'){ gate('無法載入','請確認網路連線後重新開啟。'); }
   else {
     liff.init({liffId:LIFF_ID}).then(function(){
       if(!liff.isLoggedIn()){ liff.login({redirectUri:location.href}); return; }
-      checkFriend();
-      return api({action:'ref_init'}).then(start);
+      checkFriend(); boot();
     }).catch(function(){ gate('請從 LINE 開啟','請在「OpenRice 合作社」官方帳號點選單上的 Refer。'); });
   }
 })();
