@@ -744,8 +744,11 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   function start(r){
     if(!r||r.status!=='ok'){ if(!cacheGet()) gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
     var hadCache=!!cacheGet();
+    var prevPayee=st.hasPayee;
     loaded=true; cacheSet(r); applyData(r);
-    if(params.get('view')==='payee' && ($('vPayee').hidden || st.hasPayee)) openPayee();
+    // 領獎資料頁：還沒顯示就打開；已經用舊資料顯示、但「是否填過」變了，就重新顯示正確的畫面
+    if(!$('vPayee').hidden){ if(prevPayee!==st.hasPayee) openPayee(); }
+    else if(params.get('view')==='payee') openPayee();
     if(!$('pList').hidden && !$('vMain').hidden) renderList();
     if(!hadCache && !r.refs.length && !seen() && $('vIntro').hidden && params.get('view')!=='list') view('vIntro');
   }
