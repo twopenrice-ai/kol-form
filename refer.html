@@ -87,6 +87,9 @@ main{padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px}
 .inp{height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;width:100%}
 textarea.inp{height:auto;padding:10px 12px;resize:none}
 .inp:focus{outline:3px solid var(--yellow);outline-offset:1px}
+input[type="date"].inp{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:42px}
+input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
+input[type="date"].inp::-webkit-datetime-edit{padding:0}
 .inp::placeholder{color:#8A8580}
 .err{display:none;font-size:12px;color:var(--err);font-weight:700}
 .q.bad .inp{border-color:var(--err)}
@@ -96,6 +99,8 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
 .chips.sq button{border-radius:12px}
 .chips button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:700}
 .chips.sq button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.checks{display:flex;flex-direction:column;gap:2px}
+.checks .check{min-height:36px;padding:4px 0}
 .check{min-height:44px;border:0;background:transparent;padding:0;display:flex;align-items:flex-start;gap:10px;font-size:14px;text-align:left;cursor:pointer;line-height:1.6}
 .box{width:24px;height:24px;flex-shrink:0;border:2.5px solid var(--ink);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .check[aria-checked="true"] .box{background:var(--orange)}
@@ -322,7 +327,8 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
       </div>
       <div class="q" data-req data-type="tel">
         <label for="rTel">電話 <span class="req">*</span></label>
-        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：02-2345-6789 或 0912-345-678">
+        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：0223456789 或 0912345678">
+        <div class="hint">市話請加區碼，分機可用 # 接在後面</div>
         <div class="err">請填寫電話</div>
       </div>
       <div class="q">
@@ -363,7 +369,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
       </div>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:6px">
+    <div class="checks">
       <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeStore"><span class="box"></span><span>本人已取得店家同意由 OpenRice 聯繫</span></button>
       <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeRules"><span class="box"></span><span>本人已詳閱並同意《<a href="#" id="rulesLink">活動細則</a>》</span></button>
     </div>
@@ -418,7 +424,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
       <div class="q" data-req data-type="id"><label for="pId">身分證字號 <span class="req">*</span></label><input class="inp" id="pId" placeholder="A123456789" autocapitalize="characters" maxlength="10"><div class="err">身分證字號格式不正確</div></div>
       <div class="q" data-req><label for="pDob">出生年月日 <span class="req">*</span></label><input class="inp" id="pDob" type="date"><div class="err">請填寫出生年月日</div></div>
       <div class="q" data-req><label for="pAddr">戶籍地址 <span class="req">*</span></label><input class="inp" id="pAddr" placeholder="與身分證背面相同"><div class="err">請填寫戶籍地址</div></div>
-      <div class="q" data-req data-type="mobile"><label for="pPhone">手機號碼 <span class="req">*</span></label><input class="inp" id="pPhone" type="tel" inputmode="tel" placeholder="0912-345-678" autocomplete="tel"><div class="err">請填寫手機號碼</div></div>
+      <div class="q" data-req data-type="mobile"><label for="pPhone">手機號碼 <span class="req">*</span></label><input class="inp" id="pPhone" type="tel" inputmode="tel" placeholder="0912345678" autocomplete="tel"><div class="err">請填寫手機號碼</div></div>
     </div>
     <div class="card sec" style="gap:12px">
       <div class="q" id="qIds" style="gap:10px">
@@ -529,7 +535,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     if(mobileOnly) return mobile?'':'手機號碼應為 09 開頭共 10 碼';
     if(mobile||land) return '';
     if(d.indexOf('09')===0) return '手機號碼應為 09 開頭共 10 碼';
-    if(d.charAt(0)!=='0' && d.length>=7 && d.length<=8) return '市話請加區碼，例如 02-2345-6789';
+    if(d.charAt(0)!=='0' && d.length>=7 && d.length<=8) return '市話請加區碼，例如 0223456789';
     return '電話格式不正確，請再確認一下';
   }
   function checkQ(q){
