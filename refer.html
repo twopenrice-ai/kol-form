@@ -346,11 +346,11 @@ input[type="date"].inp::-webkit-datetime-edit{padding:0}
         <div class="chips" id="roles" role="group" aria-labelledby="roleLb"></div>
         <div class="err">請選擇職位</div>
       </div>
-      <div class="q" data-req data-type="tel">
-        <label for="rTel">聯絡電話 <span class="req">*</span></label>
-        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：0912345678 或 0223456789">
-        <div class="hint">聯絡人手機或店家電話皆可，市話請加區碼</div>
-        <div class="err">請填寫聯絡電話</div>
+      <div class="q" data-req data-type="contact">
+        <label for="rTel">聯絡電話或 LINE ID <span class="req">*</span></label>
+        <input class="inp" id="rTel" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例：0912345678 或 LINE ID">
+        <div class="hint">手機、店家電話（請加區碼）或聯絡人的 LINE ID 皆可</div>
+        <div class="err">請填寫聯絡電話或 LINE ID</div>
       </div>
       <div class="q" id="qTimes">
         <div class="lb" id="timesLb">方便聯絡時段 <span class="req">*</span> <span class="opt">（可複選）</span></div>
@@ -542,13 +542,19 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     if(d.charAt(0)!=='0' && d.length>=7 && d.length<=8) return '市話請加區碼，例如 0223456789';
     return '電話格式不正確，請再確認一下';
   }
+  // 聯絡電話或 LINE ID：只有數字和電話符號就當電話檢查，否則當 LINE ID 檢查
+  function isPhoneLike(v){ return /^[\d\s\-+()#]+$/.test(v) || /分機|轉/.test(v); }
+  function contactMsg(v){
+    if(isPhoneLike(v)) return telMsg(v,false);
+    return /^@?[a-z0-9._-]{4,20}$/i.test(v) ? '' : 'LINE ID 格式不正確（4–20 個英文、數字或 . _ -）';
+  }
   function checkQ(q){
     if(q.hidden) return true;
     var inp=q.querySelector('.inp'); var v=inp?inp.value.trim():''; var t=q.getAttribute('data-type'), ok=true;
     var err=q.querySelector('.err'); if(err && !err.hasAttribute('data-def')) err.setAttribute('data-def',err.textContent);
     if(err) err.textContent=err.getAttribute('data-def');
     if(q.hasAttribute('data-req') && !v) ok=false;
-    else if(v && (t==='tel'||t==='mobile')){ var m=telMsg(v,t==='mobile'); ok=!m; if(m&&err) err.textContent=m; }
+    else if(v && (t==='tel'||t==='mobile'||t==='contact')){ var m=t==='contact'?contactMsg(v):telMsg(v,t==='mobile'); ok=!m; if(m&&err) err.textContent=m; }
     else if(v && t==='id') ok=/^[A-Z][A-Z0-9]\d{8}$/.test(v.toUpperCase());
     q.classList.toggle('bad',!ok); return ok;
   }
