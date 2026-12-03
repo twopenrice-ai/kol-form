@@ -7,7 +7,8 @@
 <title>OpenRice 推薦餐廳獎勵計劃</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&text=0123456789%24%2CR&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&text=Refr&display=swap" rel="stylesheet">
 <style>
 :root{
   --orange:#FF5126; --yellow:#FFC914; --yellow-soft:#FFF0B8; --ink:#141414; --soft:#5A5450; --mute:#6B6560;
@@ -15,7 +16,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
 .num{font-family:"Rubik","Noto Sans TC",sans-serif;font-weight:800}
 .page{max-width:480px;margin:0 auto;min-height:100vh}
 [hidden]{display:none!important}
@@ -25,7 +26,7 @@ a{color:var(--ink)}
 /* header */
 .top{background:var(--orange);border-bottom:3px solid var(--ink);padding:20px 20px 16px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
 .brand{display:flex;align-items:center;gap:10px}
-.brand .refer{font-family:"Rubik",sans-serif;font-weight:800;font-size:32px;line-height:1;color:#fff}
+.brand .refer{font-family:"Montserrat",system-ui,-apple-system,sans-serif;font-weight:900;letter-spacing:-.5px;font-size:32px;line-height:1;color:#fff}
 .brand .tag{font-weight:900;font-size:15px;background:var(--yellow);padding:2px 8px}
 .brand h1{margin:0;font-size:22px;font-weight:900;color:#fff}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:4px}
@@ -277,7 +278,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
         </ol>
       </div>
     </div>
-    <button type="button" class="btn" id="introGo">我要推薦</button>
+    <button type="button" class="btn" id="introGo">前往推薦表單</button>
   </main>
 </section>
 
@@ -321,8 +322,8 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
       </div>
       <div class="q" data-req data-type="tel">
         <label for="rTel">電話 <span class="req">*</span></label>
-        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="市話或手機">
-        <div class="err">請填寫正確的電話</div>
+        <input class="inp" id="rTel" type="tel" inputmode="tel" placeholder="例：02-2345-6789 或 0912-345-678">
+        <div class="err">請填寫電話</div>
       </div>
       <div class="q">
         <label for="rAddr">地址或地圖連結 <span class="opt">（選填）</span></label>
@@ -363,8 +364,8 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
     </div>
 
     <div style="display:flex;flex-direction:column;gap:6px">
-      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeStore"><span class="box"></span><span>店家同意 OpenRice 聯絡</span></button>
-      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeRules"><span class="box"></span><span>已閱讀並同意<a href="#" id="rulesLink">活動細則</a></span></button>
+      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeStore"><span class="box"></span><span>本人已取得店家同意由 OpenRice 聯繫</span></button>
+      <button type="button" class="check" role="checkbox" aria-checked="false" id="agreeRules"><span class="box"></span><span>本人已詳閱並同意《<a href="#" id="rulesLink">活動細則</a>》</span></button>
     </div>
     <button type="button" class="btn" id="submit" disabled>送出</button>
     <div class="hint center" id="agreeHint" style="margin-top:-8px">完成上述勾選即可送出</div>
@@ -417,7 +418,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
       <div class="q" data-req data-type="id"><label for="pId">身分證字號 <span class="req">*</span></label><input class="inp" id="pId" placeholder="A123456789" autocapitalize="characters" maxlength="10"><div class="err">身分證字號格式不正確</div></div>
       <div class="q" data-req><label for="pDob">出生年月日 <span class="req">*</span></label><input class="inp" id="pDob" type="date"><div class="err">請填寫出生年月日</div></div>
       <div class="q" data-req><label for="pAddr">戶籍地址 <span class="req">*</span></label><input class="inp" id="pAddr" placeholder="與身分證背面相同"><div class="err">請填寫戶籍地址</div></div>
-      <div class="q" data-req data-type="tel"><label for="pPhone">手機號碼 <span class="req">*</span></label><input class="inp" id="pPhone" type="tel" inputmode="tel" placeholder="09xx-xxx-xxx" autocomplete="tel"><div class="err">請填寫正確的手機號碼</div></div>
+      <div class="q" data-req data-type="mobile"><label for="pPhone">手機號碼 <span class="req">*</span></label><input class="inp" id="pPhone" type="tel" inputmode="tel" placeholder="0912-345-678" autocomplete="tel"><div class="err">請填寫手機號碼</div></div>
     </div>
     <div class="card sec" style="gap:12px">
       <div class="q" id="qIds" style="gap:10px">
@@ -444,8 +445,8 @@ textarea.inp{height:auto;padding:10px 12px;resize:none}
   </main>
   <div id="payDone" class="done" hidden>
     <div class="big"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <h2 id="payDoneTitle">資料已送出！</h2>
-    <div style="font-size:15px;line-height:1.7" id="payDoneMsg">禮券將於發放日送到聊天室<br>之後領獎不用再填</div>
+    <h2 id="payDoneTitle">領獎資料已送出</h2>
+    <div style="font-size:15px;line-height:1.7" id="payDoneMsg">獎勵將於發放日透過 LINE 官方帳號發送，後續無須重複填寫。</div>
     <button type="button" class="btn white" id="payToList" style="margin-top:8px">查看進度</button>
   </div>
 </section>
@@ -495,7 +496,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   $('rulesLink').addEventListener('click',function(e){
     e.preventDefault(); e.stopPropagation();
     $('rulesBody').hidden=false; $('rulesBtn').setAttribute('aria-expanded',true); $('rulesAcc').classList.add('open');
-    $('introGo').textContent='回到推薦表單'; view('vIntro');
+    view('vIntro');
     setTimeout(function(){ $('rulesAcc').scrollIntoView({block:'start'}) },50);
   });
 
@@ -517,13 +518,27 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   function syncSubmit(){ var ok=checked('agreeStore')&&checked('agreeRules'); $('submit').disabled=!ok; $('agreeHint').hidden=ok; }
   toggleCheck($('agreeStore'),syncSubmit); toggleCheck($('agreeRules'),syncSubmit);
   document.addEventListener('input',function(e){ var q=e.target.closest('.q'); if(q) q.classList.remove('bad'); });
+  // 電話欄位離開時就先檢查格式
+  document.addEventListener('focusout',function(e){ var q=e.target.closest&&e.target.closest('.q[data-type]'); if(q && e.target.value.trim()) checkQ(q); });
 
-  function telOk(v){ var d=String(v).replace(/\D/g,''); return d.length>=8 && d.length<=12; }
+  // 回傳空字串＝格式正確，否則回傳要顯示的提醒
+  function telMsg(v,mobileOnly){
+    var main=String(v).split(/#|分機|轉|ext\.?|x/i)[0];
+    var d=main.replace(/\D/g,''); if(d.indexOf('886')===0) d='0'+d.slice(3);
+    var mobile=/^09\d{8}$/.test(d), land=/^0[2-8]\d{7,8}$/.test(d);
+    if(mobileOnly) return mobile?'':'手機號碼應為 09 開頭共 10 碼';
+    if(mobile||land) return '';
+    if(d.indexOf('09')===0) return '手機號碼應為 09 開頭共 10 碼';
+    if(d.charAt(0)!=='0' && d.length>=7 && d.length<=8) return '市話請加區碼，例如 02-2345-6789';
+    return '電話格式不正確，請再確認一下';
+  }
   function checkQ(q){
     if(q.hidden) return true;
     var inp=q.querySelector('.inp'); var v=inp?inp.value.trim():''; var t=q.getAttribute('data-type'), ok=true;
+    var err=q.querySelector('.err'); if(err && !err.hasAttribute('data-def')) err.setAttribute('data-def',err.textContent);
+    if(err) err.textContent=err.getAttribute('data-def');
     if(q.hasAttribute('data-req') && !v) ok=false;
-    else if(v && t==='tel') ok=telOk(v);
+    else if(v && (t==='tel'||t==='mobile')){ var m=telMsg(v,t==='mobile'); ok=!m; if(m&&err) err.textContent=m; }
     else if(v && t==='id') ok=/^[A-Z][A-Z0-9]\d{8}$/.test(v.toUpperCase());
     q.classList.toggle('bad',!ok); return ok;
   }
@@ -541,6 +556,8 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   }
 
   $('submit').addEventListener('click',function(){
+    var btn0=this;
+    if(!loaded && initReady){ btn0.disabled=true; btn0.textContent='載入中…'; initReady.then(function(){ btn0.textContent='送出'; syncSubmit(); btn0.click(); }); return; }
     if(!validate($('pForm'),[
       [$('qRole'),function(){return !!role}],
       [$('qTimes'),function(){return TIMES.some(function(t){return times[t]})}],
@@ -618,6 +635,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
     $('ftabs').innerHTML=T.map(function(t){ var n=st.refs.filter(function(r){return r.tab===t[0]}).length;
       return '<button type="button" role="tab" aria-selected="'+(st.tab===t[0])+'" data-t="'+t[0]+'">'+t[1]+'<span class="c">'+n+'</span></button>'; }).join('');
     var list=st.refs.filter(function(r){return r.tab===st.tab});
+    if(!loaded && !st.refs.length){ $('rows').innerHTML='<div class="empty"><div class="spin"></div>載入中…</div>'; return; }
     if(!st.refs.length){
       $('rows').innerHTML='<div class="empty">還沒有推薦紀錄<button type="button" class="btn small" data-new style="width:auto;padding:0 20px">推薦第一家</button></div>'; return;
     }
@@ -649,7 +667,7 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   var imgs={front:'',back:''}, signed=false;
   function openPayee(){
     view('vPayee');
-    if(st.hasPayee){ $('payForm').hidden=true; $('payDone').hidden=false; $('payDoneTitle').textContent='你已填過領獎資料'; $('payDoneMsg').innerHTML='禮券將於發放日送到聊天室<br>資料如有變更，請在聊天室告訴小編'; return; }
+    if(st.hasPayee){ $('payForm').hidden=true; $('payDone').hidden=false; $('payDoneTitle').textContent='已完成領獎資料'; $('payDoneMsg').textContent='獎勵將於發放日透過 LINE 官方帳號發送。資料如有變更，請於聊天室告知。'; return; }
     var p=st.refs.filter(function(r){return r.needPayee})[0];
     if(p) $('payLead').innerHTML='推薦獎勵依法須申報所得，資料僅用於報稅作業。<b>'+esc(p.note.split('，')[0].replace('填寫領獎資料','完成'))+'</b>。';
     $('payForm').hidden=false; $('payDone').hidden=true; setTimeout(sizePad,0);
@@ -704,17 +722,32 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
 
   // ---------- 啟動 ----------
   function mmdd(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
-  function start(r){
-    if(!r||r.status!=='ok'){ gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
-    st.member=r.member; st.nick=r.nick; st.hasPayee=r.hasPayee; st.refs=r.refs||[]; st.summary=r.summary||st.summary;
+  var loaded=false, initReady=null;
+  function cacheGet(){ try{ return JSON.parse(localStorage.getItem('refer_cache')||'null'); }catch(e){ return null; } }
+  function cacheSet(r){ try{ localStorage.setItem('refer_cache',JSON.stringify(r)); }catch(e){} }
+  function applyData(r){
+    st.member=!!r.member; st.nick=r.nick||''; st.hasPayee=!!r.hasPayee; st.refs=r.refs||[]; st.summary=r.summary||st.summary;
     $('whoMember').hidden=!st.member; $('memberNick').textContent=st.nick;
     $('joinNote').hidden=st.member; $('qNick').hidden=st.member;
-    var first=st.refs.filter(function(x){return x.tab==='active'})[0]; st.open=first?first.code:'';
+    if(!st.open){ var first=st.refs.filter(function(x){return x.tab==='active'})[0]; st.open=first?first.code:''; }
+  }
+  // 先用上次的資料（或空白）馬上顯示畫面，後端資料回來再更新
+  function show(){
+    var c=cacheGet();
+    if(c) applyData(c); else { $('whoMember').hidden=true; $('joinNote').hidden=true; $('qNick').hidden=true; }
     var v=params.get('view');
-    if(v==='payee') openPayee();
+    if(v==='payee'){ if(c) openPayee(); }
     else if(v==='list') main('list');
-    else if(v==='intro' || (!st.refs.length && !seen())) view('vIntro');
+    else if(v==='intro' || (!(c&&c.refs&&c.refs.length) && !seen())) view('vIntro');
     else main('form');
+  }
+  function start(r){
+    if(!r||r.status!=='ok'){ if(!cacheGet()) gate('暫時無法載入',(r&&r.message)||'請稍後再試一次。'); return; }
+    var hadCache=!!cacheGet();
+    loaded=true; cacheSet(r); applyData(r);
+    if(params.get('view')==='payee' && ($('vPayee').hidden || st.hasPayee)) openPayee();
+    if(!$('pList').hidden && !$('vMain').hidden) renderList();
+    if(!hadCache && !r.refs.length && !seen() && $('vIntro').hidden && params.get('view')!=='list') view('vIntro');
   }
   function mock(b){
     if(b.action==='ref_submit') return {status:'ok',code:'R0016'};
@@ -733,13 +766,13 @@ var PREVIEW = !LIFF_ID || !API_URL || /[?&]preview=1/.test(location.search);
   }
 
   syncSubmit(); syncPay();
-  if(PREVIEW){ api({action:'ref_init'}).then(start); }
+  function boot(){ show(); initReady=api({action:'ref_init'}).then(start).catch(function(){ if(!cacheGet()) gate('暫時無法載入','請確認網路連線後重新開啟。'); }); }
+  if(PREVIEW){ boot(); }
   else if(typeof liff==='undefined'){ gate('無法載入','請確認網路連線後重新開啟。'); }
   else {
     liff.init({liffId:LIFF_ID}).then(function(){
       if(!liff.isLoggedIn()){ liff.login({redirectUri:location.href}); return; }
-      checkFriend();
-      return api({action:'ref_init'}).then(start);
+      checkFriend(); boot();
     }).catch(function(){ gate('請從 LINE 開啟','請在「OpenRice 合作社」官方帳號點選單上的 Refer。'); });
   }
 })();
